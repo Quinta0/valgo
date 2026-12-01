@@ -1,238 +1,188 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { AlgorithmKey, LanguageCode, Step } from "@/lib/types";
-import { runAlgorithm } from "@/lib/algorithms";
+import { useEffect, useMemo, useState } from "react";
+import { AlgorithmKey, LanguageCode } from "@/lib/types";
 import { algorithmDescriptions } from "@/lib/descriptions";
-import { complexityClass } from "@/lib/complexity";
-import { t, narrate } from "@/lib/i18n";
-import Bars from "@/components/Bars";
+import { COMPLEXITY_ORDER, complexityClass, complexityCurves, complexityFormula } from "@/lib/complexity";
+import { narrate, t as translate, UIKey } from "@/lib/i18n";
+import { SPEED_MS, usePlayer } from "@/lib/usePlayer";
+import TopBar from "@/components/TopBar";
+import AlgorithmTabs from "@/components/AlgorithmTabs";
+import Bars, { Legend } from "@/components/Bars";
+import Transport from "@/components/Transport";
 import GrowthChart from "@/components/GrowthChart";
-import Narration from "@/components/Narration";
-import StatsPanel from "@/components/StatsPanel";
-import PlaybackControls, { Speed } from "@/components/PlaybackControls";
-import { AlgorithmPicker } from "@/components/Pickers";
 import SiteFooter from "@/components/SiteFooter";
-import Panel from "@/components/Panel";
 
-const SPEED_MS: Record<Speed, number> = { slow: 260, normal: 120, fast: 55, turbo: 18 };
+const LOCALE: Record<LanguageCode, string> = {
+    en: "en", fr: "fr", it: "it", de: "de", es: "es", ja: "ja", no: "nb", sv: "sv", ua: "uk", ru: "ru",
+};
 
-function randomArray(size: number): number[] {
-    return Array.from({ length: size }, () => Math.floor(Math.random() * 100) + 1);
-}
+const prettify = (s: string) => s.replace(/\^2/g, "²");
 
-// Deterministic so the server-rendered array matches the client's first
-// render; the real random array is generated client-side after mount.
-function seededArray(size: number): number[] {
-    return Array.from({ length: size }, (_, i) => ((i * 37) % 100) + 1);
-}
-
-function BrandMark(props: React.SVGProps<SVGSVGElement>) {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" {...props}>
-            <rect x="2" y="11" width="4" height="7" rx="1" fill="currentColor" opacity="0.5" />
-            <rect x="8" y="6" width="4" height="12" rx="1" fill="currentColor" opacity="0.75" />
-            <rect x="14" y="2" width="4" height="16" rx="1" fill="currentColor" />
-        </svg>
-    );
+function isTyping(target: EventTarget | null) {
+    return target instanceof HTMLElement && target.closest("input, select, textarea, button, a, [contenteditable]") !== null;
 }
 
 export default function Page() {
     const [algorithm, setAlgorithm] = useState<AlgorithmKey>("bubble");
     const [language, setLanguage] = useState<LanguageCode>("en");
-    const [arraySize, setArraySize] = useState(24);
-    const [baseArray, setBaseArray] = useState<number[]>(() => seededArray(24));
-    const [steps, setSteps] = useState<Step[]>([]);
-    const [stepIndex, setStepIndex] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [speed, setSpeed] = useState<Speed>("normal");
+    const player = usePlayer(algorithm);
+    const { step, playing, togglePlay, stepBy } = player;
 
-    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    useEffect(() => {
-        setBaseArray(randomArray(arraySize));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    // (Re)compute the full step-by-step story whenever the algorithm or the
-    // underlying data changes. Everything downstream just plays it back.
-    useEffect(() => {
-        setSteps(runAlgorithm(algorithm, baseArray));
-        setStepIndex(0);
-        setIsPlaying(false);
-    }, [algorithm, baseArray]);
-
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!isPlaying) return;
-        if (stepIndex >= steps.length - 1) {
-            setIsPlaying(false);
-            return;
-        }
-        timeoutRef.current = setTimeout(() => {
-            setStepIndex((i) => Math.min(i + 1, steps.length - 1));
-        }, SPEED_MS[speed]);
-        return () => {
-            if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        };
-    }, [isPlaying, stepIndex, steps.length, speed]);
-
-    const handleTogglePlay = useCallback(() => {
-        if (stepIndex >= steps.length - 1) {
-            setStepIndex(0);
-        }
-        setIsPlaying((p) => !p);
-    }, [stepIndex, steps.length]);
-
-    const handleShuffle = useCallback(() => {
-        setBaseArray(randomArray(arraySize));
-    }, [arraySize]);
-
-    const handleReset = useCallback(() => {
-        setBaseArray(randomArray(arraySize));
-    }, [arraySize]);
-
-    const handleArraySizeChange = useCallback((n: number) => {
-        setArraySize(n);
-        setBaseArray(randomArray(n));
-    }, []);
-
-    const handleScrub = useCallback((i: number) => {
-        setIsPlaying(false);
-        setStepIndex(Math.min(i, steps.length - 1));
-    }, [steps.length]);
-
-    const currentStep: Step | undefined = steps[stepIndex];
-    const description = algorithmDescriptions[algorithm]?.[language] ?? algorithmDescriptions[algorithm]?.en;
+    const t = (key: UIKey) => translate(language, key);
+    const fmt = useMemo(() => new Intl.NumberFormat(LOCALE[language]), [language]);
+    const info = algorithmDescriptions[algorithm][language] ?? algorithmDescriptions[algorithm].en;
     const cclass = complexityClass[algorithm];
+    const values = step?.array ?? [];
+    const narration = step ? narrate(step, algorithm, info.title, language) : "";
 
-    const pivotIndex = useMemo(() => {
-        if (!currentStep) return undefined;
-        if (currentStep.action === "select-pivot" || currentStep.action === "pivot-placed") return currentStep.indices[0];
-        return undefined;
-    }, [currentStep]);
+    useEffect(() => {
+        document.documentElement.lang = LOCALE[language];
+    }, [language]);
 
-    const narration = useMemo(() => {
-        if (!currentStep) return "";
-        return narrate(currentStep, algorithm, description?.title ?? algorithm, language);
-    }, [currentStep, algorithm, description, language]);
-
-    const growthLabels = {
-        "n+k": "O(n + k)",
-        nlogn: "O(n log n)",
-        "n2-adaptive": "O(n log\u00B2 n)",
-        n2: "O(n\u00B2)",
-    } as const;
+    // Space plays and pauses; arrows step (Shift jumps ten).
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.key === " ") {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                stepBy((e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1));
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [togglePlay, stepBy]);
 
     return (
-        <div className="min-h-screen flex flex-col">
-            <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-                <div className="container mx-auto max-w-6xl px-4 md:px-6 h-16 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <BrandMark className="h-5 w-5 shrink-0 text-foreground" />
-                        <h1 className="text-base font-semibold tracking-tight truncate">{t(language, "brand")}</h1>
-                        <span className="hidden md:inline text-sm text-muted-foreground ml-2 pl-3 border-l border-border truncate">
-                            {t(language, "tagline")}
-                        </span>
-                    </div>
-                    <AlgorithmPicker value={algorithm} onChange={setAlgorithm} triggerLabel={t(language, "pickAlgorithm")} />
-                </div>
-            </header>
+        <div className="min-h-screen">
+            <TopBar
+                brand={t("brand")}
+                tagline={t("tagline")}
+                language={language}
+                onLanguage={setLanguage}
+                languageLabel={t("language")}
+                themeLabel={t("toggleTheme")}
+            />
 
-            <main className="flex-1">
-                <motion.section
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="border-b border-border bg-card/30"
-                >
-                    <div className="container mx-auto max-w-6xl px-4 md:px-6 py-8 md:py-10">
-                        <Bars
-                            values={currentStep?.array ?? baseArray}
-                            indices={currentStep?.indices ?? []}
-                            action={currentStep?.action}
-                            sorted={currentStep?.sorted ?? []}
-                            range={currentStep?.range}
-                            pivotIndex={pivotIndex}
-                            stepDurationMs={SPEED_MS[speed]}
+            <main className="mx-auto max-w-[1200px] px-5 sm:px-10 lg:px-16">
+                {/* Where am I: the algorithm, named large, after a long lead-in. */}
+                <section className="pt-12 md:pt-24 lg:pt-32">
+                    <AlgorithmTabs value={algorithm} onChange={setAlgorithm} label={t("pickAlgorithm")} />
+
+                    <div className="mt-10 md:mt-12">
+                        <h1 className="font-display text-display-m md:text-display-l">{info.title}</h1>
+                        <p className="mt-4 max-w-[68ch] text-body-l text-ink-2">{info.description}</p>
+                        <p className="mt-4 max-w-[68ch] font-mono text-[13px] leading-5 text-ink-3">
+                            <span>{prettify(info.timeComplexity)}</span>
+                            <span className="mx-2 text-ink-4">·</span>
+                            <span className="whitespace-nowrap">{prettify(info.spaceComplexity)}</span>
+                        </p>
+                    </div>
+
+                    {/* The single character line. */}
+                    <div className="mt-12 h-px bg-ink" />
+                </section>
+
+                {/* What matters: the array, and what's happening to it. */}
+                <section className="mt-6">
+                    <Bars values={values} step={step} durationMs={SPEED_MS[player.speed]} />
+
+                    <div className="mt-2">
+                        <Legend
+                            withPivot={algorithm === "quick"}
+                            labels={{
+                                idle: t("unsorted"),
+                                compare: t("comparing"),
+                                move: t("moving"),
+                                pivot: t("pivot"),
+                                sorted: t("inPlace"),
+                            }}
                         />
                     </div>
-                </motion.section>
 
-                <div className="container mx-auto max-w-6xl px-4 md:px-6 py-8 md:py-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div className="lg:col-span-2 space-y-6">
-                            <Narration text={narration} stepIndex={stepIndex} title={t(language, "narrationTitle")} />
-                            <PlaybackControls
-                                isPlaying={isPlaying}
-                                onTogglePlay={handleTogglePlay}
-                                onShuffle={handleShuffle}
-                                onReset={handleReset}
-                                arraySize={arraySize}
-                                onArraySizeChange={handleArraySizeChange}
-                                speed={speed}
-                                onSpeedChange={setSpeed}
-                                stepIndex={stepIndex}
-                                stepCount={Math.max(steps.length - 1, 0)}
-                                onScrub={handleScrub}
-                                labels={{
-                                    play: t(language, "play"), pause: t(language, "pause"),
-                                    shuffle: t(language, "shuffle"), reset: t(language, "reset"),
-                                    arraySize: t(language, "arraySize"), elements: t(language, "elements"),
-                                    speed: t(language, "speed"), speedSlow: t(language, "speedSlow"),
-                                    speedNormal: t(language, "speedNormal"), speedFast: t(language, "speedFast"),
-                                    speedTurbo: t(language, "speedTurbo"),
-                                }}
-                            />
+                    <div className="mt-10 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                        <div>
+                            <p className="badge">{t("narrationTitle")}</p>
+                            <p
+                                key={playing ? undefined : player.index}
+                                aria-live={playing ? "off" : "polite"}
+                                className={`mt-2 min-h-14 max-w-[60ch] text-body-l text-ink md:text-[20px] md:leading-7 ${
+                                    playing ? "" : "animate-enter"
+                                }`}
+                            >
+                                {narration}
+                            </p>
                         </div>
-
-                        <div className="space-y-6">
-                            <StatsPanel
-                                title={t(language, "statsTitle")}
-                                comparisons={currentStep?.comparisons ?? 0}
-                                writes={currentStep?.writes ?? 0}
-                                stepLabel={t(language, "step")}
-                                stepIndex={stepIndex}
-                                stepCount={Math.max(steps.length - 1, 0)}
-                                sortedLabel={t(language, "sorted")}
-                                sortedCount={currentStep?.sorted.length ?? 0}
-                                total={baseArray.length}
-                            />
-
-                            {description && (
-                                <Panel>
-                                    <h2 className="text-xl font-semibold tracking-tight">{description.title}</h2>
-                                    <div className="mt-1 space-y-0.5">
-                                        <div className="font-mono text-xs text-muted-foreground">{description.timeComplexity}</div>
-                                        <div className="font-mono text-xs text-muted-foreground">{description.spaceComplexity}</div>
-                                    </div>
-                                    <p className="mt-4 text-sm text-muted-foreground leading-relaxed">{description.description}</p>
-                                </Panel>
-                            )}
-
-                            <Panel>
-                                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">{t(language, "growthTitle")}</p>
-                                <p className="text-xs text-muted-foreground mb-4">{t(language, "growthCaption")}</p>
-                                <GrowthChart active={cclass} n={arraySize} maxN={100} labels={growthLabels} />
-                            </Panel>
-                        </div>
+                        <dl className="flex gap-10">
+                            <div>
+                                <dt className="badge">{t("comparisons")}</dt>
+                                <dd className="mt-1 text-[24px] leading-8 font-medium tabular-nums">{fmt.format(step?.comparisons ?? 0)}</dd>
+                            </div>
+                            <div>
+                                <dt className="badge">{t("writes")}</dt>
+                                <dd className="mt-1 text-[24px] leading-8 font-medium tabular-nums">{fmt.format(step?.writes ?? 0)}</dd>
+                            </div>
+                        </dl>
                     </div>
-                </div>
+
+                    {/* What next: the controls sit low, under everything they drive. */}
+                    <div className="mt-10 border-t border-hair pt-6">
+                        <Transport
+                            playing={playing}
+                            index={player.index}
+                            last={player.last}
+                            speed={player.speed}
+                            size={player.size}
+                            onTogglePlay={togglePlay}
+                            onSeek={player.seek}
+                            onStep={stepBy}
+                            onSpeed={player.setSpeed}
+                            onResize={player.resize}
+                            onShuffle={player.shuffle}
+                            t={t}
+                        />
+                        <p className="mt-4 hidden text-body-s text-ink-3 md:block">{t("keyboardHint")}</p>
+                    </div>
+                </section>
+
+                {/* Why it matters: the same n, very different amounts of work. */}
+                <section className="mt-24 grid gap-12 md:mt-32 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
+                    <div>
+                        <h2 className="font-display text-headline">{t("growthTitle")}</h2>
+                        <p className="mt-3 max-w-[44ch] text-body-m text-ink-2">{t("growthCaption")}</p>
+
+                        <p className="badge mt-10">
+                            n = {player.size} {t("elements")}
+                        </p>
+                        <dl className="mt-3">
+                            {COMPLEXITY_ORDER.map((k) => {
+                                const isActive = k === cclass;
+                                return (
+                                    <div key={k} className="flex items-baseline justify-between border-b border-hair py-2.5 last:border-0">
+                                        <dt className={`text-body-s ${isActive ? "text-ink" : "text-ink-3"}`}>
+                                            {complexityFormula[k]}
+                                        </dt>
+                                        <dd className={`tabular-nums ${isActive ? "text-body-m font-medium text-ink" : "text-body-s text-ink-3"}`}>
+                                            {k === "n+k" ? "" : "≈ "}
+                                            {fmt.format(Math.round(complexityCurves[k](player.size)))}
+                                        </dd>
+                                    </div>
+                                );
+                            })}
+                        </dl>
+                    </div>
+                    <GrowthChart active={cclass} n={player.size} maxN={100} />
+                </section>
             </main>
 
             <SiteFooter
-                year={2024}
-                rightsLabel={t(language, "footerRights")}
-                licenseLabel={t(language, "license")}
-                viewLicenseLabel={t(language, "viewLicense")}
-                lang={language}
-                onLangChange={setLanguage}
+                rightsLabel={t("footerRights")}
+                licenseLabel={t("license")}
+                viewLicenseLabel={t("viewLicense")}
+                closeLabel={t("close")}
             />
         </div>
     );
