@@ -45,6 +45,9 @@ export interface Step {
     range?: [number, number];
     // free-form extra data used for narration (pivot value, gap size, bucket index...)
     meta?: Record<string, number>;
+    // which line of the code this step came from, when an action happens
+    // on more than one line (e.g. heap sort's two kinds of swap)
+    label?: string;
     comparisons: number;
     writes: number;
 }

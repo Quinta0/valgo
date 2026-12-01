@@ -15,6 +15,7 @@ Every algorithm runs once, up front, recording every step (compare, swap, pivot,
 - One meaning per colour: unsorted bars are steel, compared bars are blue, moving bars are ocher, the quicksort pivot is hollow until it lands, and finished bars turn to ink
 - Swap arcs, a sliding pointer under the bars being compared, and a fade on everything outside the active partition or merge range
 - A plain-language narration of every step, in 10 languages
+- Python and JavaScript code next to each algorithm, with the line that produced the current step lit up as it plays
 - Frame-by-frame stepping: Space plays and pauses, ← and → step (hold Shift to jump ten)
 - A growth chart that plots O(n²), O(n log² n), O(n log n) and O(n + k) on one honest shared scale, with real values at your array size
 - Light and dark modes that follow your system setting

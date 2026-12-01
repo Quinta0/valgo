@@ -40,7 +40,10 @@ export type UIKey =
     | "stepBack"
     | "stepForward"
     | "toggleTheme"
-    | "keyboardHint";
+    | "keyboardHint"
+    | "copy"
+    | "copied"
+    | "codeLanguage";
 
 const UI: Record<LanguageCode, Record<UIKey, string>> = {
     en: {
@@ -57,6 +60,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "What's happening", statsTitle: "Live stats",
         pickAlgorithm: "Choose an algorithm", done: "Sorted! Every value found its place.",
         unsorted: "Unsorted", comparing: "Comparing", moving: "Moving", pivot: "Pivot", inPlace: "In place", stepBack: "Step back", stepForward: "Step forward", toggleTheme: "Switch light and dark", keyboardHint: "Space plays and pauses. Arrow keys step.",
+        copy: "Copy", copied: "Copied", codeLanguage: "Code language",
     },
     fr: {
         brand: "Valgo",
@@ -72,6 +76,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Ce qui se passe", statsTitle: "Statistiques en direct",
         pickAlgorithm: "Choisir un algorithme", done: "Trié ! Chaque valeur a trouvé sa place.",
         unsorted: "Non trié", comparing: "Comparaison", moving: "Déplacement", pivot: "Pivot", inPlace: "À sa place", stepBack: "Étape précédente", stepForward: "Étape suivante", toggleTheme: "Basculer clair et sombre", keyboardHint: "Espace lance et met en pause. Les flèches avancent pas à pas.",
+        copy: "Copier", copied: "Copié", codeLanguage: "Langage du code",
     },
     it: {
         brand: "Valgo",
@@ -87,6 +92,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Cosa sta succedendo", statsTitle: "Statistiche live",
         pickAlgorithm: "Scegli un algoritmo", done: "Ordinato! Ogni valore ha trovato il suo posto.",
         unsorted: "Non ordinato", comparing: "Confronto", moving: "Spostamento", pivot: "Pivot", inPlace: "Al suo posto", stepBack: "Passo indietro", stepForward: "Passo avanti", toggleTheme: "Passa tra chiaro e scuro", keyboardHint: "Spazio avvia e mette in pausa. Le frecce avanzano passo per passo.",
+        copy: "Copia", copied: "Copiato", codeLanguage: "Linguaggio del codice",
     },
     de: {
         brand: "Valgo",
@@ -102,6 +108,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Was gerade passiert", statsTitle: "Live-Statistik",
         pickAlgorithm: "Algorithmus wählen", done: "Fertig sortiert! Jeder Wert hat seinen Platz gefunden.",
         unsorted: "Unsortiert", comparing: "Vergleich", moving: "Bewegung", pivot: "Pivot", inPlace: "Am Platz", stepBack: "Schritt zurück", stepForward: "Schritt vor", toggleTheme: "Hell und dunkel wechseln", keyboardHint: "Leertaste startet und pausiert. Pfeiltasten gehen schrittweise.",
+        copy: "Kopieren", copied: "Kopiert", codeLanguage: "Programmiersprache",
     },
     es: {
         brand: "Valgo",
@@ -117,6 +124,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Qué está pasando", statsTitle: "Estadísticas en vivo",
         pickAlgorithm: "Elige un algoritmo", done: "¡Ordenado! Cada valor encontró su lugar.",
         unsorted: "Sin ordenar", comparing: "Comparando", moving: "Moviendo", pivot: "Pivote", inPlace: "En su sitio", stepBack: "Paso atrás", stepForward: "Paso adelante", toggleTheme: "Cambiar claro y oscuro", keyboardHint: "Espacio reproduce y pausa. Las flechas avanzan paso a paso.",
+        copy: "Copiar", copied: "Copiado", codeLanguage: "Lenguaje del código",
     },
     ja: {
         brand: "Valgo",
@@ -132,6 +140,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "今起きていること", statsTitle: "リアルタイム統計",
         pickAlgorithm: "アルゴリズムを選択", done: "完了！すべての値が正しい位置に収まりました。",
         unsorted: "未ソート", comparing: "比較中", moving: "移動中", pivot: "ピボット", inPlace: "確定", stepBack: "1ステップ戻る", stepForward: "1ステップ進む", toggleTheme: "ライト／ダーク切替", keyboardHint: "スペースで再生・一時停止、矢印キーで1ステップずつ。",
+        copy: "コピー", copied: "コピーしました", codeLanguage: "コードの言語",
     },
     no: {
         brand: "Valgo",
@@ -147,6 +156,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Hva skjer nå", statsTitle: "Sanntidsstatistikk",
         pickAlgorithm: "Velg en algoritme", done: "Ferdig sortert! Hver verdi fant sin plass.",
         unsorted: "Usortert", comparing: "Sammenligner", moving: "Flytter", pivot: "Pivot", inPlace: "På plass", stepBack: "Steg tilbake", stepForward: "Steg frem", toggleTheme: "Bytt lyst og mørkt", keyboardHint: "Mellomrom spiller av og pauser. Piltastene går ett steg.",
+        copy: "Kopier", copied: "Kopiert", codeLanguage: "Kodespråk",
     },
     sv: {
         brand: "Valgo",
@@ -162,6 +172,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Vad som händer", statsTitle: "Livestatistik",
         pickAlgorithm: "Välj en algoritm", done: "Klart! Varje värde hittade sin plats.",
         unsorted: "Osorterad", comparing: "Jämför", moving: "Flyttar", pivot: "Pivot", inPlace: "På plats", stepBack: "Steg bakåt", stepForward: "Steg framåt", toggleTheme: "Växla ljust och mörkt", keyboardHint: "Mellanslag spelar och pausar. Piltangenterna stegar.",
+        copy: "Kopiera", copied: "Kopierat", codeLanguage: "Kodspråk",
     },
     ua: {
         brand: "Valgo",
@@ -177,6 +188,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Що відбувається", statsTitle: "Статистика наживо",
         pickAlgorithm: "Оберіть алгоритм", done: "Відсортовано! Кожне значення знайшло своє місце.",
         unsorted: "Не відсортовано", comparing: "Порівняння", moving: "Переміщення", pivot: "Опорний", inPlace: "На місці", stepBack: "Крок назад", stepForward: "Крок уперед", toggleTheme: "Світла / темна тема", keyboardHint: "Пробіл запускає і зупиняє. Стрілки — крок за кроком.",
+        copy: "Копіювати", copied: "Скопійовано", codeLanguage: "Мова коду",
     },
     ru: {
         brand: "Valgo",
@@ -192,6 +204,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         narrationTitle: "Что происходит", statsTitle: "Статистика в реальном времени",
         pickAlgorithm: "Выберите алгоритм", done: "Отсортировано! Каждое значение нашло своё место.",
         unsorted: "Не отсортировано", comparing: "Сравнение", moving: "Перемещение", pivot: "Опорный", inPlace: "На месте", stepBack: "Шаг назад", stepForward: "Шаг вперёд", toggleTheme: "Светлая / тёмная тема", keyboardHint: "Пробел запускает и ставит на паузу. Стрелки — шаг за шагом.",
+        copy: "Копировать", copied: "Скопировано", codeLanguage: "Язык кода",
     },
 };
 

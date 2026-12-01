@@ -11,6 +11,7 @@ import AlgorithmTabs from "@/components/AlgorithmTabs";
 import Bars, { Legend } from "@/components/Bars";
 import Transport from "@/components/Transport";
 import GrowthChart from "@/components/GrowthChart";
+import CodePanel from "@/components/CodePanel";
 import SiteFooter from "@/components/SiteFooter";
 
 const LOCALE: Record<LanguageCode, string> = {
@@ -72,14 +73,24 @@ export default function Page() {
                 <section className="pt-12 md:pt-24 lg:pt-32">
                     <AlgorithmTabs value={algorithm} onChange={setAlgorithm} label={t("pickAlgorithm")} />
 
-                    <div className="mt-10 md:mt-12">
-                        <h1 className="font-display text-display-m md:text-display-l">{info.title}</h1>
-                        <p className="mt-4 max-w-[68ch] text-body-l text-ink-2">{info.description}</p>
-                        <p className="mt-4 max-w-[68ch] font-mono text-[13px] leading-5 text-ink-3">
-                            <span>{prettify(info.timeComplexity)}</span>
-                            <span className="mx-2 text-ink-4">·</span>
-                            <span className="whitespace-nowrap">{prettify(info.spaceComplexity)}</span>
-                        </p>
+                    <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+                        <div>
+                            <h1 className="font-display text-display-m md:text-display-l">{info.title}</h1>
+                            <p className="mt-4 max-w-[60ch] text-body-l text-ink-2">{info.description}</p>
+                            <p className="mt-4 max-w-[60ch] font-mono text-[13px] leading-5 text-ink-3">
+                                <span>{prettify(info.timeComplexity)}</span>
+                                <span className="mx-2 text-ink-4">·</span>
+                                <span className="whitespace-nowrap">{prettify(info.spaceComplexity)}</span>
+                            </p>
+                        </div>
+                        {/* The same algorithm as code; the line that's running lights up. */}
+                        <CodePanel
+                            algorithm={algorithm}
+                            step={step}
+                            copyLabel={t("copy")}
+                            copiedLabel={t("copied")}
+                            languageLabel={t("codeLanguage")}
+                        />
                     </div>
 
                     {/* The single character line. */}

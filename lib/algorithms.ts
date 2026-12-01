@@ -14,6 +14,8 @@ class Recorder {
     // Context that stays attached to every step until cleared, e.g. the
     // partition window and pivot position while quicksort partitions.
     context: { range?: [number, number]; meta?: Record<string, number> } = {};
+    // Tags the next steps with the code line they belong to (see snippets.ts).
+    label: string | undefined;
 
     push(array: number[], action: ActionType, indices: number[], opts?: { range?: [number, number]; meta?: Record<string, number> }) {
         const meta = this.context.meta || opts?.meta ? { ...this.context.meta, ...opts?.meta } : undefined;
@@ -24,6 +26,7 @@ class Recorder {
             sorted: Array.from(this.sortedSet).sort((a, b) => a - b),
             range: opts?.range ?? this.context.range,
             meta,
+            label: this.label,
             comparisons: this.comparisons,
             writes: this.writes,
         });
@@ -126,7 +129,9 @@ function heapSort(input: number[]): Step[] {
             if (a[left] > a[largest]) largest = left;
         }
         if (right < size) {
+            rec.label = "right";
             rec.compare(a, right, largest);
+            rec.label = undefined;
             if (a[right] > a[largest]) largest = right;
         }
         if (largest !== root) {
@@ -137,7 +142,9 @@ function heapSort(input: number[]): Step[] {
 
     for (let i = Math.floor(n / 2) - 1; i >= 0; i--) heapify(n, i);
     for (let i = n - 1; i > 0; i--) {
+        rec.label = "extract";
         rec.swap(a, 0, i);
+        rec.label = undefined;
         rec.markSorted(a, [i]);
         heapify(i, 0);
     }
@@ -164,7 +171,9 @@ function quickSort(input: number[]): Step[] {
             }
         }
         rec.context = {};
+        rec.label = "pivot";
         rec.swap(a, i + 1, high);
+        rec.label = undefined;
         rec.markSorted(a, [i + 1]);
         rec.push(a, "pivot-placed", [i + 1]);
         return i + 1;
@@ -177,7 +186,9 @@ function quickSort(input: number[]): Step[] {
             sort(low, pi - 1);
             sort(pi + 1, high);
         } else if (low === high) {
+            rec.label = "single";
             rec.markSorted(a, [low]);
+            rec.label = undefined;
         }
     }
 
@@ -200,13 +211,16 @@ function mergeSort(input: number[]): Step[] {
             rec.comparisons++;
             if (L[i] <= R[j]) {
                 a[k] = L[i++];
+                rec.label = "left";
             } else {
                 a[k] = R[j++];
+                rec.label = "right";
             }
             rec.writes++;
             rec.push(a, "merge-write", [k], { range: [left, right] });
             k++;
         }
+        rec.label = "rest";
         while (i < L.length) {
             a[k] = L[i++];
             rec.writes++;
@@ -219,6 +233,7 @@ function mergeSort(input: number[]): Step[] {
             rec.push(a, "merge-write", [k], { range: [left, right] });
             k++;
         }
+        rec.label = undefined;
         if (left === 0 && right === a.length - 1) {
             rec.markSorted(a, Array.from({ length: a.length }, (_, idx) => idx));
         }
