@@ -1,80 +1,239 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  :root {
-    /* Monochrome chrome: the shell carries no color of its own, so the
-       five algorithm-state colors below are the only color on the page. */
-    --background: 224 15% 6%;
-    --foreground: 210 20% 95%;
+@custom-variant dark (&:where(.dark, .dark *));
 
-    --primary: 210 25% 96%;          /* near-white, inverted CTA fill */
-    --primary-foreground: 224 20% 9%;
-    --secondary: 224 12% 15%;
-    --secondary-foreground: 210 15% 90%;
-    --accent: 224 12% 17%;           /* neutral hover surface, not a brand color */
-    --accent-foreground: 210 20% 95%;
-    --destructive: 358 65% 55%;
-    --destructive-foreground: 210 20% 96%;
-    --muted: 224 12% 13%;
-    --muted-foreground: 216 10% 62%;
-    --card: 224 14% 9%;
-    --card-foreground: 210 20% 95%;
-    --popover: 224 16% 8%;
-    --popover-foreground: 210 20% 95%;
-    --border: 224 12% 18%;
-    --input: 224 12% 18%;
-    --ring: 205 90% 62%;             /* the one deliberate accent: focus only */
-    --radius: 0.75rem;
+/*
+ * Kanso design tokens (v1.0). Body: Washi (light) / Sumi (dark).
+ * Paint: Structural (Wada No. 126 / No. 139), applied only as light —
+ * the active line, the jewel focus ring, the "comparing" bars.
+ */
+:root {
+  --canvas: #fdfbf2;
+  --surface: #ffffff;
+  --surface-sunken: #faf6e4;
+  --surface-highlight: #f5ecc2;
+  --text: #111314;
+  --text-secondary: #34454c;
+  --text-tertiary: #606d71;
+  --text-disabled: #a1a39a;
+  --line-hair: #e1dfd7;
+  --line-strong: #848e8e;
+  --steel: #b6bfc1;
 
-    /* Algorithm state colors — one meaning each, used everywhere. */
-    --state-idle: 205 40% 50%;
-    --state-compare: 43 90% 60%;
-    --state-swap: 358 75% 59%;
-    --state-sorted: 152 55% 48%;
-    --state-pivot: 271 70% 66%;
-    --state-active-range: 205 60% 55%;
+  --paint: #1c4286;
+  --on-paint: #ffffff;
+  --paint-text: #1c4286;
+  --companion: #e2b540; /* Yellow Ocher, the Structural paint's partner */
+  --ring: var(--paint);
+  --ring-halo: transparent;
+
+  /* Algorithm states: one meaning each, all drawn from the tokens above. */
+  --bar-idle: var(--steel);
+  --bar-compare: var(--paint);
+  --bar-move: var(--companion);
+  --bar-sorted: var(--text);
+
+  --elevation-1: 0 0 0 1px var(--line-hair);
+  --elevation-3: 0 24px 64px -24px rgba(17, 19, 20, 0.35);
+
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #111314;
+  --surface: #1d2428;
+  --surface-sunken: #171c1e;
+  --surface-highlight: #242e33;
+  --text: #fcfaf0;
+  --text-secondary: #b6bfc1;
+  --text-tertiary: #a1a39a;
+  --text-disabled: #5d6264;
+  --line-hair: #2a2d2e;
+  --line-strong: #64696a;
+  --steel: #64696a;
+
+  --paint-text: #97acc8;
+  /* Deep Lyons Blue disappears on ink, so focus uses the dark paint-text. */
+  --ring: var(--paint-text);
+  --ring-halo: rgb(151 172 200 / 0.16);
+
+  --bar-compare: var(--paint-text);
+
+  --elevation-1: inset 0 1px 0 rgba(252, 250, 240, 0.06);
+  --elevation-3: 0 24px 64px -24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(252, 250, 240, 0.06);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-highlight: var(--surface-highlight);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-ink-4: var(--text-disabled);
+  --color-hair: var(--line-hair);
+  --color-strong: var(--line-strong);
+  --color-steel: var(--steel);
+  --color-paint: var(--paint);
+  --color-paint-text: var(--paint-text);
+  --color-on-paint: var(--on-paint);
+
+  --font-display: var(--font-instrument-serif), "Libre Caslon Display", Georgia, serif;
+  --font-sans: var(--font-jost), "Futura PT", "Avenir Next", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "SF Mono", ui-monospace, monospace;
+}
+
+@theme {
+  --text-display-l: 56px;
+  --text-display-l--line-height: 60px;
+  --text-display-l--letter-spacing: -0.015em;
+  --text-display-m: 40px;
+  --text-display-m--line-height: 44px;
+  --text-display-m--letter-spacing: -0.01em;
+  --text-headline: 32px;
+  --text-headline--line-height: 38px;
+  --text-headline--letter-spacing: -0.005em;
+  --text-title-s: 17px;
+  --text-title-s--line-height: 24px;
+  --text-body-l: 18px;
+  --text-body-l--line-height: 28px;
+  --text-body-m: 16px;
+  --text-body-m--line-height: 24px;
+  --text-body-s: 14px;
+  --text-body-s--line-height: 20px;
+  --text-body-s--letter-spacing: 0.005em;
+  --text-label: 13px;
+  --text-label--line-height: 16px;
+  --text-label--letter-spacing: 0.02em;
+  --text-badge: 11px;
+  --text-badge--line-height: 16px;
+  --text-badge--letter-spacing: 0.14em;
+
+  --radius-xs: 2px;
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+
+  --ease-launch: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-glide: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-brake: cubic-bezier(0.4, 0, 1, 1);
+
+  --animate-enter: enter 220ms var(--ease-launch);
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  html {
+    background: var(--canvas);
   }
 
   body {
-    @apply bg-background text-foreground;
-    background-image:
-      linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: center -1px;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-jost), "Futura PT", "Avenir Next", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
   }
 
   ::selection {
-    background: hsl(var(--accent) / 0.35);
+    background: var(--surface-highlight);
+    color: var(--text);
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+  /* Jewel focus ring: 2 px of paint, offset 2 px (plus a soft halo in Sumi). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--ring-halo);
   }
-  ::-webkit-scrollbar-track {
-    background: transparent;
+
+  button:not(:disabled) {
+    cursor: pointer;
   }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-    border-radius: 999px;
+
+  dialog::backdrop {
+    background: rgb(17 19 20 / 0.48);
   }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@layer components {
+  /* Badge type: the only all-caps text, like a model badge on a bootlid. */
+  .badge {
+    font-size: var(--text-badge);
+    line-height: var(--text-badge--line-height);
+    letter-spacing: var(--text-badge--letter-spacing);
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
   }
-  .bg-grid-fade {
-    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+
+  /* A range input that reads as a hairline with an ink thumb; the filled
+     part is set through --fill (0–100%). */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    background: transparent;
+    cursor: pointer;
+    --fill: 0%;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(to right, var(--text) var(--fill), var(--line-hair) var(--fill));
+  }
+  .range::-moz-range-track {
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(to right, var(--text) var(--fill), var(--line-hair) var(--fill));
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -7px;
+    border-radius: 999px;
+    background: var(--text);
+    border: 3px solid var(--canvas);
+    transition: transform 140ms var(--ease-glide);
+  }
+  .range::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--text);
+    border: 3px solid var(--canvas);
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .range:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
   }
 }

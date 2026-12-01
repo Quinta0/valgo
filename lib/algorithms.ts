@@ -11,15 +11,19 @@ class Recorder {
     private sortedSet = new Set<number>();
     comparisons = 0;
     writes = 0;
+    // Context that stays attached to every step until cleared, e.g. the
+    // partition window and pivot position while quicksort partitions.
+    context: { range?: [number, number]; meta?: Record<string, number> } = {};
 
     push(array: number[], action: ActionType, indices: number[], opts?: { range?: [number, number]; meta?: Record<string, number> }) {
+        const meta = this.context.meta || opts?.meta ? { ...this.context.meta, ...opts?.meta } : undefined;
         this.steps.push({
             array: [...array],
             action,
             indices,
             sorted: Array.from(this.sortedSet).sort((a, b) => a - b),
-            range: opts?.range,
-            meta: opts?.meta,
+            range: opts?.range ?? this.context.range,
+            meta,
             comparisons: this.comparisons,
             writes: this.writes,
         });
@@ -149,7 +153,8 @@ function quickSort(input: number[]): Step[] {
 
     function partition(low: number, high: number) {
         const pivot = a[high];
-        rec.push(a, "select-pivot", [high], { range: [low, high], meta: { pivot } });
+        rec.context = { range: [low, high], meta: { pivotAt: high } };
+        rec.push(a, "select-pivot", [high], { meta: { pivot } });
         let i = low - 1;
         for (let j = low; j < high; j++) {
             rec.compare(a, j, high);
@@ -158,6 +163,7 @@ function quickSort(input: number[]): Step[] {
                 if (i !== j) rec.swap(a, i, j);
             }
         }
+        rec.context = {};
         rec.swap(a, i + 1, high);
         rec.markSorted(a, [i + 1]);
         rec.push(a, "pivot-placed", [i + 1]);

@@ -6,24 +6,24 @@
 Check out the live demo [here](https://quinta0.github.io/valgo/).
 
 ## About The Project
-Valgo is an interactive, narrated visualizer for nine classic sorting algorithms, redesigned in a 3Blue1Brown-inspired style: a dark, grid-lined canvas, smooth per-step animation, a live "what's happening and why" commentary track, and a growth-curve chart that makes Big-O visually concrete.
+Valgo is an interactive, narrated visualizer for nine classic sorting algorithms. It's built to be calm and clear: warm paper, black ink, and one colour of light that always marks what the algorithm is looking at.
 
-Every algorithm runs once, up front, recording a full sequence of steps (compare, swap, pivot selection, merge, bucket placement...). The player then replays that sequence at any speed, and can be paused or scrubbed like a video — nothing is re-computed on the fly.
+Every algorithm runs once, up front, recording every step (compare, swap, pivot, merge, bucket placement...). The player then replays that recording like a video: play, pause, step frame by frame, or scrub. Nothing is re-computed while it plays.
 
 ### Features
-- Nine algorithms, each with color-coded state (comparing, swapping, pivot, sorted) and a sliding pointer that always shows where the algorithm is "looking"
-- A synced narration panel explaining each step in plain language, in all 10 supported languages
-- A growth-curve chart plotting O(n²), O(n log n), and O(n + k) side by side, with a live marker at the current array size
-- Scrubbable timeline, adjustable speed, and live comparison/write counters
-- Adjustable array size, shuffle, and reset
-- Responsive, dark, 3Blue1Brown-inspired visual design
+- Nine algorithms, laid out as tabs from the slowest family to the fastest
+- One meaning per colour: unsorted bars are steel, compared bars are blue, moving bars are ocher, the quicksort pivot is hollow until it lands, and finished bars turn to ink
+- Swap arcs, a sliding pointer under the bars being compared, and a fade on everything outside the active partition or merge range
+- A plain-language narration of every step, in 10 languages
+- Frame-by-frame stepping: Space plays and pauses, ← and → step (hold Shift to jump ten)
+- A growth chart that plots O(n²), O(n log² n), O(n log n) and O(n + k) on one honest shared scale, with real values at your array size
+- Light and dark modes that follow your system setting
 
 ### Supported Algorithms
-- Bubble Sort
-- Insertion Sort
-- Merge Sort
-- Heap Sort
-- Quick Sort
+Bubble, Insertion, Shell, Merge, Heap, Quick, Counting, Radix and Bucket sort.
+
+### Design
+The interface follows **Kanso**, a design language by Dixant Patel (MIT): Instrument Serif for headlines, Jost for the interface, Geist Mono for specs, and colours from Sanzo Wada's *A Dictionary of Color Combinations*. It uses one paint (Structural blue), applied only as light.
 
 ## Built With
 - [Next.js](https://nextjs.org/)
@@ -36,7 +36,7 @@ Every algorithm runs once, up front, recording a full sequence of steps (compare
 To get a local copy up and running, follow these simple steps.
 
 ### Prerequisites
-- Node.js (v14 or later)
+- Node.js 20.9 or later
 - npm
 
 ### Installation

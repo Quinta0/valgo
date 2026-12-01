@@ -1,41 +1,43 @@
-import { ReactNode } from 'react';
-import { Geist, Geist_Mono } from 'next/font/google';
-import { cn } from '@/lib/utils';
-import './globals.css';
+import { ReactNode } from "react";
+import { Geist_Mono, Instrument_Serif, Jost } from "next/font/google";
+import { cn } from "@/lib/utils";
+import { themeScript } from "@/lib/theme";
+import "./globals.css";
 
-const fontSans = Geist({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-sans',
+const display = Instrument_Serif({
+    subsets: ["latin"],
+    weight: "400",
+    display: "swap",
+    variable: "--font-instrument-serif",
 });
 
-const fontMono = Geist_Mono({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-mono',
+const sans = Jost({
+    subsets: ["latin", "cyrillic"],
+    weight: ["400", "500"],
+    display: "swap",
+    variable: "--font-jost",
+});
+
+const mono = Geist_Mono({
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-geist-mono",
 });
 
 export const metadata = {
-    title: 'Valgo - Watch how sorting actually works',
-    description: 'An animated, narrated visualizer for nine classic sorting algorithms.',
+    title: "Valgo — Watch how sorting actually works",
+    description: "An animated, narrated visualizer for nine classic sorting algorithms.",
 };
 
-type LayoutProps = {
-    children: ReactNode;
-};
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children }: { children: ReactNode }) {
     return (
-        <html lang="en" className="dark">
-        <body
-            className={cn(
-                'antialiased font-sans',
-                fontSans.variable,
-                fontMono.variable
-            )}
-        >
-        {children}
-        </body>
+        <html lang="en" suppressHydrationWarning>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+            </head>
+            {/* <html>'s class belongs to the theme (see lib/theme.ts). */}
+            <body className={cn(display.variable, sans.variable, mono.variable)}>{children}</body>
         </html>
     );
 }

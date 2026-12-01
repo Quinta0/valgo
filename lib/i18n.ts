@@ -31,7 +31,16 @@ export type UIKey =
     | "narrationTitle"
     | "statsTitle"
     | "pickAlgorithm"
-    | "done";
+    | "done"
+    | "unsorted"
+    | "comparing"
+    | "moving"
+    | "pivot"
+    | "inPlace"
+    | "stepBack"
+    | "stepForward"
+    | "toggleTheme"
+    | "keyboardHint";
 
 const UI: Record<LanguageCode, Record<UIKey, string>> = {
     en: {
@@ -47,6 +56,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "How the work grows", growthCaption: "Same n, wildly different amounts of work.",
         narrationTitle: "What's happening", statsTitle: "Live stats",
         pickAlgorithm: "Choose an algorithm", done: "Sorted! Every value found its place.",
+        unsorted: "Unsorted", comparing: "Comparing", moving: "Moving", pivot: "Pivot", inPlace: "In place", stepBack: "Step back", stepForward: "Step forward", toggleTheme: "Switch light and dark", keyboardHint: "Space plays and pauses. Arrow keys step.",
     },
     fr: {
         brand: "Valgo",
@@ -61,6 +71,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Comment le travail augmente", growthCaption: "Même n, quantités de travail très différentes.",
         narrationTitle: "Ce qui se passe", statsTitle: "Statistiques en direct",
         pickAlgorithm: "Choisir un algorithme", done: "Trié ! Chaque valeur a trouvé sa place.",
+        unsorted: "Non trié", comparing: "Comparaison", moving: "Déplacement", pivot: "Pivot", inPlace: "À sa place", stepBack: "Étape précédente", stepForward: "Étape suivante", toggleTheme: "Basculer clair et sombre", keyboardHint: "Espace lance et met en pause. Les flèches avancent pas à pas.",
     },
     it: {
         brand: "Valgo",
@@ -75,6 +86,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Come cresce il lavoro", growthCaption: "Stesso n, quantità di lavoro molto diverse.",
         narrationTitle: "Cosa sta succedendo", statsTitle: "Statistiche live",
         pickAlgorithm: "Scegli un algoritmo", done: "Ordinato! Ogni valore ha trovato il suo posto.",
+        unsorted: "Non ordinato", comparing: "Confronto", moving: "Spostamento", pivot: "Pivot", inPlace: "Al suo posto", stepBack: "Passo indietro", stepForward: "Passo avanti", toggleTheme: "Passa tra chiaro e scuro", keyboardHint: "Spazio avvia e mette in pausa. Le frecce avanzano passo per passo.",
     },
     de: {
         brand: "Valgo",
@@ -89,6 +101,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Wie die Arbeit wächst", growthCaption: "Gleiches n, sehr unterschiedlicher Aufwand.",
         narrationTitle: "Was gerade passiert", statsTitle: "Live-Statistik",
         pickAlgorithm: "Algorithmus wählen", done: "Fertig sortiert! Jeder Wert hat seinen Platz gefunden.",
+        unsorted: "Unsortiert", comparing: "Vergleich", moving: "Bewegung", pivot: "Pivot", inPlace: "Am Platz", stepBack: "Schritt zurück", stepForward: "Schritt vor", toggleTheme: "Hell und dunkel wechseln", keyboardHint: "Leertaste startet und pausiert. Pfeiltasten gehen schrittweise.",
     },
     es: {
         brand: "Valgo",
@@ -103,6 +116,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Cómo crece el trabajo", growthCaption: "Mismo n, cantidades de trabajo muy distintas.",
         narrationTitle: "Qué está pasando", statsTitle: "Estadísticas en vivo",
         pickAlgorithm: "Elige un algoritmo", done: "¡Ordenado! Cada valor encontró su lugar.",
+        unsorted: "Sin ordenar", comparing: "Comparando", moving: "Moviendo", pivot: "Pivote", inPlace: "En su sitio", stepBack: "Paso atrás", stepForward: "Paso adelante", toggleTheme: "Cambiar claro y oscuro", keyboardHint: "Espacio reproduce y pausa. Las flechas avanzan paso a paso.",
     },
     ja: {
         brand: "Valgo",
@@ -117,6 +131,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "処理量の増え方", growthCaption: "同じ n でも、処理量は大きく異なります。",
         narrationTitle: "今起きていること", statsTitle: "リアルタイム統計",
         pickAlgorithm: "アルゴリズムを選択", done: "完了！すべての値が正しい位置に収まりました。",
+        unsorted: "未ソート", comparing: "比較中", moving: "移動中", pivot: "ピボット", inPlace: "確定", stepBack: "1ステップ戻る", stepForward: "1ステップ進む", toggleTheme: "ライト／ダーク切替", keyboardHint: "スペースで再生・一時停止、矢印キーで1ステップずつ。",
     },
     no: {
         brand: "Valgo",
@@ -131,6 +146,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Hvordan arbeidet vokser", growthCaption: "Samme n, svært ulik mengde arbeid.",
         narrationTitle: "Hva skjer nå", statsTitle: "Sanntidsstatistikk",
         pickAlgorithm: "Velg en algoritme", done: "Ferdig sortert! Hver verdi fant sin plass.",
+        unsorted: "Usortert", comparing: "Sammenligner", moving: "Flytter", pivot: "Pivot", inPlace: "På plass", stepBack: "Steg tilbake", stepForward: "Steg frem", toggleTheme: "Bytt lyst og mørkt", keyboardHint: "Mellomrom spiller av og pauser. Piltastene går ett steg.",
     },
     sv: {
         brand: "Valgo",
@@ -145,6 +161,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Hur arbetet växer", growthCaption: "Samma n, väldigt olika mängd arbete.",
         narrationTitle: "Vad som händer", statsTitle: "Livestatistik",
         pickAlgorithm: "Välj en algoritm", done: "Klart! Varje värde hittade sin plats.",
+        unsorted: "Osorterad", comparing: "Jämför", moving: "Flyttar", pivot: "Pivot", inPlace: "På plats", stepBack: "Steg bakåt", stepForward: "Steg framåt", toggleTheme: "Växla ljust och mörkt", keyboardHint: "Mellanslag spelar och pausar. Piltangenterna stegar.",
     },
     ua: {
         brand: "Valgo",
@@ -159,6 +176,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Як зростає обсяг роботи", growthCaption: "Те саме n, зовсім різний обсяг роботи.",
         narrationTitle: "Що відбувається", statsTitle: "Статистика наживо",
         pickAlgorithm: "Оберіть алгоритм", done: "Відсортовано! Кожне значення знайшло своє місце.",
+        unsorted: "Не відсортовано", comparing: "Порівняння", moving: "Переміщення", pivot: "Опорний", inPlace: "На місці", stepBack: "Крок назад", stepForward: "Крок уперед", toggleTheme: "Світла / темна тема", keyboardHint: "Пробіл запускає і зупиняє. Стрілки — крок за кроком.",
     },
     ru: {
         brand: "Valgo",
@@ -173,6 +191,7 @@ const UI: Record<LanguageCode, Record<UIKey, string>> = {
         growthTitle: "Как растёт объём работы", growthCaption: "Одно и то же n, совершенно разный объём работы.",
         narrationTitle: "Что происходит", statsTitle: "Статистика в реальном времени",
         pickAlgorithm: "Выберите алгоритм", done: "Отсортировано! Каждое значение нашло своё место.",
+        unsorted: "Не отсортировано", comparing: "Сравнение", moving: "Перемещение", pivot: "Опорный", inPlace: "На месте", stepBack: "Шаг назад", stepForward: "Шаг вперёд", toggleTheme: "Светлая / тёмная тема", keyboardHint: "Пробел запускает и ставит на паузу. Стрелки — шаг за шагом.",
     },
 };
 
@@ -382,11 +401,6 @@ const TEMPLATES: Record<LanguageCode, Record<string, string>> = {
         countingTally: "Считаем, сколько раз встречается {va}.",
         done: "Отсортировано! Каждый элемент нашёл своё окончательное место.",
     },
-};
-
-const algoNameKey: Record<AlgorithmKey, UIKey | null> = {
-    bubble: null, insertion: null, heap: null, quick: null, merge: null,
-    radix: null, counting: null, bucket: null, shell: null,
 };
 
 export function narrate(step: Step, algo: AlgorithmKey, algoTitle: string, lang: LanguageCode): string {
