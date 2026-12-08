@@ -13,7 +13,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.83.0",
     "minimatch": ">=11.0.1",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "react": "^19",
     "react-dom": "^19",
     "tailwind-merge": "^3.7.1"
